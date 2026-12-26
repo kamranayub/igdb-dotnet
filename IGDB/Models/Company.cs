@@ -14,6 +14,9 @@ namespace IGDB.Models
     /// </summary>
     public int? Country { get; set; }
 
+    public IdentityOrValue<CompanySize> CompanySize { get; set; }
+    public IdentitiesOrValues<CompanyTypeHistory> CompanyTypeHistories { get; set; }
+
     public DateTimeOffset? CreatedAt { get; set; }
 
     public string Description { get; set; }
