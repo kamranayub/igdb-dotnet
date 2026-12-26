@@ -1,0 +1,30 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # Test-only packages don't ship to consumers, so batch the low-risk updates.
+      # Major versions and packages the library references get their own PRs.
+      test-dependencies:
+        patterns:
+          - Microsoft.NET.Test.Sdk
+          - xunit*
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns:
+          - "*"
