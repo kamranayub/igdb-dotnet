@@ -195,24 +195,49 @@ namespace IGDB.Tests
       Assert.NotNull(descriptions[0].DescriptionType.Value.Name);
     }
 
+    [Fact]
+    public async Task ShouldReturnPlatformWebsiteWithExpandedType()
+    {
+      var websites = await _api.QueryAsync<PlatformWebsite>(
+        IGDBClient.Endpoints.PlatformWebsites, "fields type.*; where type != null; limit 1;");
+
+      Assert.NotEmpty(websites);
+      Assert.NotNull(websites[0].Type.Value.Type);
+    }
+
+    [Fact]
+    public async Task ShouldReturnAgeRatingOrganizationTimestamps()
+    {
+      var organizations = await _api.QueryAsync<AgeRatingOrganization>(
+        IGDBClient.Endpoints.AgeRatingOrganizations, "fields *; limit 1;");
+
+      Assert.NotEmpty(organizations);
+      Assert.NotNull(organizations[0].CreatedAt);
+      Assert.NotNull(organizations[0].UpdatedAt);
+    }
+
     // Search results don't include a checksum
     private static async Task AssertReturnsSearchResults(IGDBClient api)
     {
       var results = await api.QueryAsync<Search>(IGDBClient.Endpoints.Search, "fields *; limit 10;");
 
       Assert.NotEmpty(results);
-      Assert.All(results, result => Assert.NotNull(result.Name));
+      Assert.All(results, result =>
+      {
+        Assert.NotNull(result.Id);
+        Assert.NotNull(result.Name);
+      });
     }
 
-    private static async Task AssertReturnsEntities<T>(IGDBClient api, string endpoint)
+    private static async Task AssertReturnsEntities<T>(IGDBClient api, string endpoint) where T : IIdentifier
     {
       var entities = await api.QueryAsync<T>(endpoint, "fields *; limit 10;");
 
       Assert.NotEmpty(entities);
       Assert.All(entities, entity =>
       {
-        // Not every model implements both interfaces
-        if (entity is IIdentifier identifier) Assert.NotNull(identifier.Id);
+        Assert.NotNull(entity.Id);
+        // Not every endpoint returns a checksum
         if (entity is IHasChecksum hasChecksum) Assert.NotNull(hasChecksum.Checksum);
       });
     }
