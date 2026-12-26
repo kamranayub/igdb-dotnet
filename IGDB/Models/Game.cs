@@ -15,6 +15,8 @@ namespace IGDB.Models
 
     public IdentitiesOrValues<Artwork> Artworks { get; set; }
 
+    public IdentitiesOrValues<AwardEntry> AwardEntries { get; set; }
+
     public IdentitiesOrValues<Game> Bundles { get; set; }
 
     public string Checksum { get; set; }
@@ -26,6 +28,8 @@ namespace IGDB.Models
     public DateTimeOffset? CreatedAt { get; set; }
 
     public IdentitiesOrValues<Game> Dlcs { get; set; }
+
+    public IdentitiesOrValues<Executable> Executables { get; set; }
 
     public IdentitiesOrValues<Game> ExpandedGames { get; set; }
 

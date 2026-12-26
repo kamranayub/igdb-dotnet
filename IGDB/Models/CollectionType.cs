@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 
 namespace IGDB.Models
 {
-  public class CollectionType : ITimestamps, IHasChecksum
+  public class CollectionType : ITimestamps, IIdentifier, IHasChecksum
   {
     public string Checksum { get; set; }
     public DateTimeOffset? CreatedAt { get; set; }
