@@ -8,8 +8,7 @@ updates:
       prefix: chore
       include: scope
     groups:
-      # Test-only packages don't ship to consumers, so batch the low-risk updates.
-      # Major versions and packages the library references get their own PRs.
+      # Batch the low-risk test package updates. Major versions get their own PRs.
       test-dependencies:
         patterns:
           - Microsoft.NET.Test.Sdk
@@ -17,6 +16,24 @@ updates:
         update-types:
           - minor
           - patch
+    # These versions are the minimums consumers must have, so keep them as low as
+    # possible and raise them by hand only when needed. Security updates still apply.
+    ignore:
+      - dependency-name: Microsoft.CSharp
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: Microsoft.Extensions.Http.Polly
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: RestEase
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
 
   - package-ecosystem: github-actions
     directory: /
