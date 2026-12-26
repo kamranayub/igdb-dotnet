@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using IGDB.Models;
 using Xunit;
@@ -18,101 +21,114 @@ namespace IGDB.Tests
       );
     }
 
-    [Fact]
-    public Task ShouldReturnAgeRatingContentDescriptionTypes() => AssertReturnsEntities<AgeRatingContentDescriptionType>(IGDBClient.Endpoints.AgeRatingContentDescriptionTypes);
+    /// <summary>
+    /// Every constant in <see cref="IGDBClient.Endpoints" /> needs an entry here, or its test case fails.
+    /// </summary>
+    private static readonly Dictionary<string, Func<IGDBClient, Task>> Checks = new Dictionary<string, Func<IGDBClient, Task>>
+    {
+      { IGDBClient.Endpoints.AgeRating, api => AssertReturnsEntities<AgeRating>(api, IGDBClient.Endpoints.AgeRating) },
+      { IGDBClient.Endpoints.AgeRatingCategories, api => AssertReturnsEntities<AgeRatingCategory>(api, IGDBClient.Endpoints.AgeRatingCategories) },
+      { IGDBClient.Endpoints.AgeRatingContentDescriptionTypes, api => AssertReturnsEntities<AgeRatingContentDescriptionType>(api, IGDBClient.Endpoints.AgeRatingContentDescriptionTypes) },
+      { IGDBClient.Endpoints.AgeRatingContentDescriptionsV2, api => AssertReturnsEntities<AgeRatingContentDescriptionV2>(api, IGDBClient.Endpoints.AgeRatingContentDescriptionsV2) },
+      { IGDBClient.Endpoints.AgeRatingOrganizations, api => AssertReturnsEntities<AgeRatingOrganization>(api, IGDBClient.Endpoints.AgeRatingOrganizations) },
+      { IGDBClient.Endpoints.AlternativeNames, api => AssertReturnsEntities<AlternativeName>(api, IGDBClient.Endpoints.AlternativeNames) },
+      { IGDBClient.Endpoints.Artworks, api => AssertReturnsEntities<Artwork>(api, IGDBClient.Endpoints.Artworks) },
+      { IGDBClient.Endpoints.ArtworkTypes, api => AssertReturnsEntities<ArtworkType>(api, IGDBClient.Endpoints.ArtworkTypes) },
+      { IGDBClient.Endpoints.AwardCategories, api => AssertReturnsEntities<AwardCategory>(api, IGDBClient.Endpoints.AwardCategories) },
+      { IGDBClient.Endpoints.AwardCategoryIcons, api => AssertReturnsEntities<AwardCategoryIcon>(api, IGDBClient.Endpoints.AwardCategoryIcons) },
+      { IGDBClient.Endpoints.AwardCategoryTypeIcons, api => AssertReturnsEntities<AwardCategoryTypeIcon>(api, IGDBClient.Endpoints.AwardCategoryTypeIcons) },
+      { IGDBClient.Endpoints.AwardCategoryTypes, api => AssertReturnsEntities<AwardCategoryType>(api, IGDBClient.Endpoints.AwardCategoryTypes) },
+      { IGDBClient.Endpoints.AwardCeremonies, api => AssertReturnsEntities<AwardCeremony>(api, IGDBClient.Endpoints.AwardCeremonies) },
+      { IGDBClient.Endpoints.AwardEntries, api => AssertReturnsEntities<AwardEntry>(api, IGDBClient.Endpoints.AwardEntries) },
+      { IGDBClient.Endpoints.AwardSeries, api => AssertReturnsEntities<AwardSeries>(api, IGDBClient.Endpoints.AwardSeries) },
+      { IGDBClient.Endpoints.Characters, api => AssertReturnsEntities<Character>(api, IGDBClient.Endpoints.Characters) },
+      { IGDBClient.Endpoints.CharacterGenders, api => AssertReturnsEntities<CharacterGender>(api, IGDBClient.Endpoints.CharacterGenders) },
+      { IGDBClient.Endpoints.CharacterMugShots, api => AssertReturnsEntities<CharacterMugShot>(api, IGDBClient.Endpoints.CharacterMugShots) },
+      { IGDBClient.Endpoints.CharacterSpecies, api => AssertReturnsEntities<CharacterSpecies>(api, IGDBClient.Endpoints.CharacterSpecies) },
+      { IGDBClient.Endpoints.CollectionMembershipTypes, api => AssertReturnsEntities<CollectionMembershipType>(api, IGDBClient.Endpoints.CollectionMembershipTypes) },
+      { IGDBClient.Endpoints.CollectionMemberships, api => AssertReturnsEntities<CollectionMembership>(api, IGDBClient.Endpoints.CollectionMemberships) },
+      { IGDBClient.Endpoints.CollectionRelationTypes, api => AssertReturnsEntities<CollectionRelationType>(api, IGDBClient.Endpoints.CollectionRelationTypes) },
+      { IGDBClient.Endpoints.CollectionRelations, api => AssertReturnsEntities<CollectionRelation>(api, IGDBClient.Endpoints.CollectionRelations) },
+      { IGDBClient.Endpoints.CollectionTypes, api => AssertReturnsEntities<CollectionType>(api, IGDBClient.Endpoints.CollectionTypes) },
+      { IGDBClient.Endpoints.Collections, api => AssertReturnsEntities<Collection>(api, IGDBClient.Endpoints.Collections) },
+      { IGDBClient.Endpoints.Companies, api => AssertReturnsEntities<Company>(api, IGDBClient.Endpoints.Companies) },
+      { IGDBClient.Endpoints.CompanySizes, api => AssertReturnsEntities<CompanySize>(api, IGDBClient.Endpoints.CompanySizes) },
+      { IGDBClient.Endpoints.CompanyStatus, api => AssertReturnsEntities<CompanyStatus>(api, IGDBClient.Endpoints.CompanyStatus) },
+      { IGDBClient.Endpoints.CompanyTypeHistories, api => AssertReturnsEntities<CompanyTypeHistory>(api, IGDBClient.Endpoints.CompanyTypeHistories) },
+      { IGDBClient.Endpoints.CompanyTypes, api => AssertReturnsEntities<CompanyType>(api, IGDBClient.Endpoints.CompanyTypes) },
+      { IGDBClient.Endpoints.CompanyWebsites, api => AssertReturnsEntities<CompanyWebsite>(api, IGDBClient.Endpoints.CompanyWebsites) },
+      { IGDBClient.Endpoints.CompanyLogos, api => AssertReturnsEntities<CompanyLogo>(api, IGDBClient.Endpoints.CompanyLogos) },
+      { IGDBClient.Endpoints.Covers, api => AssertReturnsEntities<Cover>(api, IGDBClient.Endpoints.Covers) },
+      { IGDBClient.Endpoints.DateFormats, api => AssertReturnsEntities<DateFormat>(api, IGDBClient.Endpoints.DateFormats) },
+      { IGDBClient.Endpoints.EntityTypes, api => AssertReturnsEntities<EntityType>(api, IGDBClient.Endpoints.EntityTypes) },
+      { IGDBClient.Endpoints.EventLogos, api => AssertReturnsEntities<EventLogo>(api, IGDBClient.Endpoints.EventLogos) },
+      { IGDBClient.Endpoints.EventNetworks, api => AssertReturnsEntities<EventNetwork>(api, IGDBClient.Endpoints.EventNetworks) },
+      { IGDBClient.Endpoints.Events, api => AssertReturnsEntities<Event>(api, IGDBClient.Endpoints.Events) },
+      { IGDBClient.Endpoints.Executables, api => AssertReturnsEntities<Executable>(api, IGDBClient.Endpoints.Executables) },
+      { IGDBClient.Endpoints.ExternalGames, api => AssertReturnsEntities<ExternalGame>(api, IGDBClient.Endpoints.ExternalGames) },
+      { IGDBClient.Endpoints.ExternalGameSources, api => AssertReturnsEntities<ExternalGameSource>(api, IGDBClient.Endpoints.ExternalGameSources) },
+      { IGDBClient.Endpoints.Franchies, api => AssertReturnsEntities<Franchise>(api, IGDBClient.Endpoints.Franchies) },
+      { IGDBClient.Endpoints.GameLocalizations, api => AssertReturnsEntities<GameLocalization>(api, IGDBClient.Endpoints.GameLocalizations) },
+      { IGDBClient.Endpoints.Games, api => AssertReturnsEntities<Game>(api, IGDBClient.Endpoints.Games) },
+      { IGDBClient.Endpoints.GameEngines, api => AssertReturnsEntities<GameEngine>(api, IGDBClient.Endpoints.GameEngines) },
+      { IGDBClient.Endpoints.GameEngineLogos, api => AssertReturnsEntities<GameEngineLogo>(api, IGDBClient.Endpoints.GameEngineLogos) },
+      { IGDBClient.Endpoints.GameVersions, api => AssertReturnsEntities<GameVersion>(api, IGDBClient.Endpoints.GameVersions) },
+      { IGDBClient.Endpoints.GameModes, api => AssertReturnsEntities<GameMode>(api, IGDBClient.Endpoints.GameModes) },
+      { IGDBClient.Endpoints.GameReleaseFormats, api => AssertReturnsEntities<GameReleaseFormat>(api, IGDBClient.Endpoints.GameReleaseFormats) },
+      { IGDBClient.Endpoints.GameStatuses, api => AssertReturnsEntities<GameStatus>(api, IGDBClient.Endpoints.GameStatuses) },
+      { IGDBClient.Endpoints.GameTimeToBeats, api => AssertReturnsEntities<GameTimeToBeat>(api, IGDBClient.Endpoints.GameTimeToBeats) },
+      { IGDBClient.Endpoints.GameTypes, api => AssertReturnsEntities<GameType>(api, IGDBClient.Endpoints.GameTypes) },
+      { IGDBClient.Endpoints.GameVersionFeatures, api => AssertReturnsEntities<GameVersionFeature>(api, IGDBClient.Endpoints.GameVersionFeatures) },
+      { IGDBClient.Endpoints.GameVersionFeatureValues, api => AssertReturnsEntities<GameVersionFeatureValue>(api, IGDBClient.Endpoints.GameVersionFeatureValues) },
+      { IGDBClient.Endpoints.GameVideos, api => AssertReturnsEntities<GameVideo>(api, IGDBClient.Endpoints.GameVideos) },
+      { IGDBClient.Endpoints.Genres, api => AssertReturnsEntities<Genre>(api, IGDBClient.Endpoints.Genres) },
+      { IGDBClient.Endpoints.ImageTypes, api => AssertReturnsEntities<ImageType>(api, IGDBClient.Endpoints.ImageTypes) },
+      { IGDBClient.Endpoints.InvolvedCompanies, api => AssertReturnsEntities<InvolvedCompany>(api, IGDBClient.Endpoints.InvolvedCompanies) },
+      { IGDBClient.Endpoints.Keywords, api => AssertReturnsEntities<Keyword>(api, IGDBClient.Endpoints.Keywords) },
+      { IGDBClient.Endpoints.LanguageSupportTypes, api => AssertReturnsEntities<LanguageSupportType>(api, IGDBClient.Endpoints.LanguageSupportTypes) },
+      { IGDBClient.Endpoints.LanguageSupports, api => AssertReturnsEntities<LanguageSupport>(api, IGDBClient.Endpoints.LanguageSupports) },
+      { IGDBClient.Endpoints.Languages, api => AssertReturnsEntities<Language>(api, IGDBClient.Endpoints.Languages) },
+      { IGDBClient.Endpoints.Logos, api => AssertReturnsEntities<Logo>(api, IGDBClient.Endpoints.Logos) },
+      { IGDBClient.Endpoints.MultiplayerModes, api => AssertReturnsEntities<MultiplayerMode>(api, IGDBClient.Endpoints.MultiplayerModes) },
+      { IGDBClient.Endpoints.NetworkTypes, api => AssertReturnsEntities<NetworkType>(api, IGDBClient.Endpoints.NetworkTypes) },
+      { IGDBClient.Endpoints.Platforms, api => AssertReturnsEntities<Platform>(api, IGDBClient.Endpoints.Platforms) },
+      { IGDBClient.Endpoints.PlatformFamilies, api => AssertReturnsEntities<PlatformFamily>(api, IGDBClient.Endpoints.PlatformFamilies) },
+      { IGDBClient.Endpoints.PlatformLogos, api => AssertReturnsEntities<PlatformLogo>(api, IGDBClient.Endpoints.PlatformLogos) },
+      { IGDBClient.Endpoints.PlatformTypes, api => AssertReturnsEntities<PlatformType>(api, IGDBClient.Endpoints.PlatformTypes) },
+      { IGDBClient.Endpoints.PlatformVersions, api => AssertReturnsEntities<PlatformVersion>(api, IGDBClient.Endpoints.PlatformVersions) },
+      { IGDBClient.Endpoints.PlatformVersionCompanies, api => AssertReturnsEntities<PlatformVersionCompany>(api, IGDBClient.Endpoints.PlatformVersionCompanies) },
+      { IGDBClient.Endpoints.PlatformVersionReleaseDates, api => AssertReturnsEntities<PlatformVersionReleaseDate>(api, IGDBClient.Endpoints.PlatformVersionReleaseDates) },
+      { IGDBClient.Endpoints.PlatformWebsites, api => AssertReturnsEntities<PlatformWebsite>(api, IGDBClient.Endpoints.PlatformWebsites) },
+      { IGDBClient.Endpoints.PlayerPerspectives, api => AssertReturnsEntities<PlayerPerspective>(api, IGDBClient.Endpoints.PlayerPerspectives) },
+      { IGDBClient.Endpoints.PopularityPrimitives, api => AssertReturnsEntities<PopularityPrimitive>(api, IGDBClient.Endpoints.PopularityPrimitives) },
+      { IGDBClient.Endpoints.PopularityTypes, api => AssertReturnsEntities<PopularityType>(api, IGDBClient.Endpoints.PopularityTypes) },
+      { IGDBClient.Endpoints.Regions, api => AssertReturnsEntities<Region>(api, IGDBClient.Endpoints.Regions) },
+      { IGDBClient.Endpoints.ReleaseDateStatuses, api => AssertReturnsEntities<ReleaseDateStatus>(api, IGDBClient.Endpoints.ReleaseDateStatuses) },
+      { IGDBClient.Endpoints.ReleaseDates, api => AssertReturnsEntities<ReleaseDate>(api, IGDBClient.Endpoints.ReleaseDates) },
+      { IGDBClient.Endpoints.ReleaseDateRegions, api => AssertReturnsEntities<ReleaseDateRegion>(api, IGDBClient.Endpoints.ReleaseDateRegions) },
+      { IGDBClient.Endpoints.ReportTypes, api => AssertReturnsEntities<ReportType>(api, IGDBClient.Endpoints.ReportTypes) },
+      { IGDBClient.Endpoints.Reports, api => AssertReturnsEntities<Report>(api, IGDBClient.Endpoints.Reports) },
+      { IGDBClient.Endpoints.Screenshots, api => AssertReturnsEntities<Screenshot>(api, IGDBClient.Endpoints.Screenshots) },
+      { IGDBClient.Endpoints.Search, AssertReturnsSearchResults },
+      { IGDBClient.Endpoints.Themes, api => AssertReturnsEntities<Theme>(api, IGDBClient.Endpoints.Themes) },
+      { IGDBClient.Endpoints.Websites, api => AssertReturnsEntities<Website>(api, IGDBClient.Endpoints.Websites) },
+      { IGDBClient.Endpoints.WebsiteTypes, api => AssertReturnsEntities<WebsiteType>(api, IGDBClient.Endpoints.WebsiteTypes) },
+    };
 
-    [Fact]
-    public Task ShouldReturnAwardCategories() => AssertReturnsEntities<AwardCategory>(IGDBClient.Endpoints.AwardCategories);
+    public static IEnumerable<object[]> AllEndpoints =>
+      typeof(IGDBClient.Endpoints)
+        .GetFields(BindingFlags.Public | BindingFlags.Static)
+        .Where(field => field.IsLiteral)
+        .Select(field => new object[] { (string)field.GetRawConstantValue() });
 
-    [Fact]
-    public Task ShouldReturnAwardCategoryIcons() => AssertReturnsEntities<AwardCategoryIcon>(IGDBClient.Endpoints.AwardCategoryIcons);
+    [Theory]
+    [MemberData(nameof(AllEndpoints))]
+    public async Task ShouldReturnEntities(string endpoint)
+    {
+      Assert.True(Checks.TryGetValue(endpoint, out var check), $"Add '{endpoint}' to {nameof(Checks)}.");
 
-    [Fact]
-    public Task ShouldReturnAwardCategoryTypeIcons() => AssertReturnsEntities<AwardCategoryTypeIcon>(IGDBClient.Endpoints.AwardCategoryTypeIcons);
-
-    [Fact]
-    public Task ShouldReturnAwardCategoryTypes() => AssertReturnsEntities<AwardCategoryType>(IGDBClient.Endpoints.AwardCategoryTypes);
-
-    [Fact]
-    public Task ShouldReturnAwardCeremonies() => AssertReturnsEntities<AwardCeremony>(IGDBClient.Endpoints.AwardCeremonies);
-
-    [Fact]
-    public Task ShouldReturnAwardEntries() => AssertReturnsEntities<AwardEntry>(IGDBClient.Endpoints.AwardEntries);
-
-    [Fact]
-    public Task ShouldReturnAwardSeries() => AssertReturnsEntities<AwardSeries>(IGDBClient.Endpoints.AwardSeries);
-
-    [Fact]
-    public Task ShouldReturnCollectionMembershipTypes() => AssertReturnsEntities<CollectionMembershipType>(IGDBClient.Endpoints.CollectionMembershipTypes);
-
-    [Fact]
-    public Task ShouldReturnCollectionMemberships() => AssertReturnsEntities<CollectionMembership>(IGDBClient.Endpoints.CollectionMemberships);
-
-    [Fact]
-    public Task ShouldReturnCollectionRelationTypes() => AssertReturnsEntities<CollectionRelationType>(IGDBClient.Endpoints.CollectionRelationTypes);
-
-    [Fact]
-    public Task ShouldReturnCollectionRelations() => AssertReturnsEntities<CollectionRelation>(IGDBClient.Endpoints.CollectionRelations);
-
-    [Fact]
-    public Task ShouldReturnCollectionTypes() => AssertReturnsEntities<CollectionType>(IGDBClient.Endpoints.CollectionTypes);
-
-    [Fact]
-    public Task ShouldReturnCompanySizes() => AssertReturnsEntities<CompanySize>(IGDBClient.Endpoints.CompanySizes);
-
-    [Fact]
-    public Task ShouldReturnCompanyStatuses() => AssertReturnsEntities<CompanyStatus>(IGDBClient.Endpoints.CompanyStatus);
-
-    [Fact]
-    public Task ShouldReturnCompanyTypeHistories() => AssertReturnsEntities<CompanyTypeHistory>(IGDBClient.Endpoints.CompanyTypeHistories);
-
-    [Fact]
-    public Task ShouldReturnCompanyTypes() => AssertReturnsEntities<CompanyType>(IGDBClient.Endpoints.CompanyTypes);
-
-    [Fact]
-    public Task ShouldReturnEntityTypes() => AssertReturnsEntities<EntityType>(IGDBClient.Endpoints.EntityTypes);
-
-    [Fact]
-    public Task ShouldReturnEventLogos() => AssertReturnsEntities<EventLogo>(IGDBClient.Endpoints.EventLogos);
-
-    [Fact]
-    public Task ShouldReturnEventNetworks() => AssertReturnsEntities<EventNetwork>(IGDBClient.Endpoints.EventNetworks);
-
-    [Fact]
-    public Task ShouldReturnEvents() => AssertReturnsEntities<Event>(IGDBClient.Endpoints.Events);
-
-    [Fact]
-    public Task ShouldReturnExecutables() => AssertReturnsEntities<Executable>(IGDBClient.Endpoints.Executables);
-
-    [Fact]
-    public Task ShouldReturnGameLocalizations() => AssertReturnsEntities<GameLocalization>(IGDBClient.Endpoints.GameLocalizations);
-
-    [Fact]
-    public Task ShouldReturnLanguageSupportTypes() => AssertReturnsEntities<LanguageSupportType>(IGDBClient.Endpoints.LanguageSupportTypes);
-
-    [Fact]
-    public Task ShouldReturnLanguageSupports() => AssertReturnsEntities<LanguageSupport>(IGDBClient.Endpoints.LanguageSupports);
-
-    [Fact]
-    public Task ShouldReturnLanguages() => AssertReturnsEntities<Language>(IGDBClient.Endpoints.Languages);
-
-    [Fact]
-    public Task ShouldReturnLogos() => AssertReturnsEntities<Logo>(IGDBClient.Endpoints.Logos);
-
-    [Fact]
-    public Task ShouldReturnNetworkTypes() => AssertReturnsEntities<NetworkType>(IGDBClient.Endpoints.NetworkTypes);
-
-    [Fact]
-    public Task ShouldReturnRegions() => AssertReturnsEntities<Region>(IGDBClient.Endpoints.Regions);
-
-    [Fact]
-    public Task ShouldReturnReleaseDateStatuses() => AssertReturnsEntities<ReleaseDateStatus>(IGDBClient.Endpoints.ReleaseDateStatuses);
-
-    [Fact]
-    public Task ShouldReturnReportTypes() => AssertReturnsEntities<ReportType>(IGDBClient.Endpoints.ReportTypes);
-
-    [Fact]
-    public Task ShouldReturnReports() => AssertReturnsEntities<Report>(IGDBClient.Endpoints.Reports);
+      await check(_api);
+    }
 
     [Fact]
     public async Task ShouldReturnAwardCategoryVotingType()
@@ -179,15 +195,25 @@ namespace IGDB.Tests
       Assert.NotNull(descriptions[0].DescriptionType.Value.Name);
     }
 
-    private async Task AssertReturnsEntities<T>(string endpoint) where T : IIdentifier, IHasChecksum
+    // Search results don't include a checksum
+    private static async Task AssertReturnsSearchResults(IGDBClient api)
     {
-      var entities = await _api.QueryAsync<T>(endpoint, "fields *; limit 10;");
+      var results = await api.QueryAsync<Search>(IGDBClient.Endpoints.Search, "fields *; limit 10;");
+
+      Assert.NotEmpty(results);
+      Assert.All(results, result => Assert.NotNull(result.Name));
+    }
+
+    private static async Task AssertReturnsEntities<T>(IGDBClient api, string endpoint)
+    {
+      var entities = await api.QueryAsync<T>(endpoint, "fields *; limit 10;");
 
       Assert.NotEmpty(entities);
       Assert.All(entities, entity =>
       {
-        Assert.NotNull(entity.Id);
-        Assert.NotNull(entity.Checksum);
+        // Not every model implements both interfaces
+        if (entity is IIdentifier identifier) Assert.NotNull(identifier.Id);
+        if (entity is IHasChecksum hasChecksum) Assert.NotNull(hasChecksum.Checksum);
       });
     }
   }
