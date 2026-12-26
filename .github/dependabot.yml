@@ -20,20 +20,8 @@ updates:
     # possible and raise them by hand only when needed. Security updates still apply.
     ignore:
       - dependency-name: Microsoft.CSharp
-        update-types:
-          - version-update:semver-major
-          - version-update:semver-minor
-          - version-update:semver-patch
       - dependency-name: Microsoft.Extensions.Http.Polly
-        update-types:
-          - version-update:semver-major
-          - version-update:semver-minor
-          - version-update:semver-patch
       - dependency-name: RestEase
-        update-types:
-          - version-update:semver-major
-          - version-update:semver-minor
-          - version-update:semver-patch
 
   - package-ecosystem: github-actions
     directory: /
