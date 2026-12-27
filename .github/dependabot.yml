@@ -8,14 +8,11 @@ updates:
       prefix: chore
       include: scope
     groups:
-      # Batch the low-risk test package updates. Major versions get their own PRs.
-      test-dependencies:
+      # One rolling PR with the latest version of everything not ignored below,
+      # including majors.
+      dev-dependencies:
         patterns:
-          - Microsoft.NET.Test.Sdk
-          - xunit*
-        update-types:
-          - minor
-          - patch
+          - "*"
     # These versions are the minimums consumers must have, so keep them as low as
     # possible and raise them by hand only when needed. Security updates still apply.
     ignore:
