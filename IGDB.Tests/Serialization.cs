@@ -126,6 +126,34 @@ namespace IGDB.Tests
       Assert.Equal(time.ToUnixTimeSeconds(), deserialized.CreatedAt.Value.ToUnixTimeSeconds());
     }
 
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"first_release_date\":null}")]
+    [InlineData("{\"first_release_date\":-62167219201}")] // before year 1, not representable
+    public void UnixTimestampConverter_Should_Deserialize_Missing_Or_Invalid_Date_As_Null(string json)
+    {
+      var deserialized = JsonConvert.DeserializeObject<Game>(json, IGDB.IGDBClient.DefaultJsonSerializerSettings);
+
+      Assert.Null(deserialized.FirstReleaseDate);
+    }
+
+    [Fact]
+    public void UnixTimestampConverter_Should_Round_Trip_Null_Date()
+    {
+      var serialized = JsonConvert.SerializeObject(new Game(), IGDB.IGDBClient.DefaultJsonSerializerSettings);
+      var deserialized = JsonConvert.DeserializeObject<Game>(serialized, IGDB.IGDBClient.DefaultJsonSerializerSettings);
+
+      Assert.Null(deserialized.FirstReleaseDate);
+    }
+
+    [Fact]
+    public void UnixTimestampConverter_Should_Use_Default_For_Null_When_Not_Nullable()
+    {
+      var deserialized = JsonConvert.DeserializeObject<DataDump>("{\"updated_at\":null}", IGDB.IGDBClient.DefaultJsonSerializerSettings);
+
+      Assert.Equal(default(DateTimeOffset), deserialized.UpdatedAt);
+    }
+
     [Fact]
     public void Bug_GH_10_UnixTimestampConverter_Should_Deserialize_Companies_With_Low_Range_Timestamps()
     {

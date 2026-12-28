@@ -13,8 +13,6 @@ namespace IGDB.Serialization
 
     public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
     {
-      var defaultDateTime = default(DateTimeOffset);
-
       if (reader.TokenType != JsonToken.Null)
       {
         if (reader.TokenType == JsonToken.Integer)
@@ -34,7 +32,14 @@ namespace IGDB.Serialization
           }
         }
       }
-      return defaultDateTime;
+
+      // Missing or invalid dates are null, unless the target can't hold null
+      if (Nullable.GetUnderlyingType(objectType) != null)
+      {
+        return null;
+      }
+
+      return default(DateTimeOffset);
     }
 
     public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
